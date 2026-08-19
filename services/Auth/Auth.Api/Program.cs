@@ -1,9 +1,17 @@
 using Auth.Api.Middlewares;
 using Auth.Application;
 using Auth.Infrastructure;
+using Azure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
-
+//if (builder.Environment.IsProduction())
+//{
+//    var keyVaultUrl = new Uri("https://bookingsystem-keyvault.vault.azure.net/");
+//    builder.Configuration.AddAzureKeyVault(
+//        keyVaultUrl,
+//        new DefaultAzureCredential());
+//}
+    
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -33,5 +41,12 @@ app.UseAuthorization();
 app.UseMiddleware<ExceptionMiddleware>();
 
 app.MapControllers();
-
+app.MapGet("/env", (IHostEnvironment env) =>
+{
+    return env.EnvironmentName;
+});
+app.MapGet("/jwtsecret", (IConfiguration config) =>
+{
+    return config["Jwt:Secret"];
+});
 app.Run();

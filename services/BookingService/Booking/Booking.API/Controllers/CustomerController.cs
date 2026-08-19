@@ -5,6 +5,7 @@ using BookingSystem.Application.Features.Customers.Command.UpdateCustomer;
 using BookingSystem.Application.Features.Customers.Queries.GetAllCustomers;
 using BookingSystem.Application.Features.Customers.Queries.GetById;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -16,12 +17,15 @@ namespace BookingSystem.API.Controllers
     [ApiVersion("1.0")]
     [Route("api/v{version:apiVersion}/customer")]
     [ApiController]
+    //[Authorize]
     public class CustomerController : ControllerBase
     {
         private readonly IMediator _mediator;
-        public CustomerController(IMediator mediator)
+        private readonly IConfiguration _configuration;
+        public CustomerController(IMediator mediator, IConfiguration configuration)
         {
             _mediator = mediator;
+            _configuration = configuration;
         }
 
         [HttpPost]
@@ -56,6 +60,15 @@ namespace BookingSystem.API.Controllers
             var result = await _mediator.Send(command);
           
             return result.ToActionResult();
+        }
+
+        [HttpGet("secret")]
+        public async Task<IActionResult> GetSecret()
+        {
+            return Ok(new
+            {
+                secret = _configuration["JwtSecret"]
+            });
         }
     }
 }

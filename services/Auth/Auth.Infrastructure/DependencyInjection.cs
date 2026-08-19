@@ -15,7 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
-
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 namespace Auth.Infrastructure
 {
     public static class DependencyInjection
@@ -36,19 +36,19 @@ namespace Auth.Infrastructure
             //Query Repositories
 
             //Security Services
-            services.AddScoped <IPasswordHasher, PasswordHasher>();
+            services.AddScoped<IPasswordHasher, PasswordHasher>();
 
             //Unit Of Work 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            //services.AddStackExchangeRedisCache(options =>
-            //{
-            //    options.Configuration = "localhost:6379";
-            //    options.InstanceName = "AuthApi:";
-            //});
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = "localhost:6379";
+                options.InstanceName = "AuthApi:";
+            });
 
-            services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
-
+            services.Configure<JwtSettings>(configuration.GetSection("Jwt"));
+            //comment
             services.AddSingleton<IConnectionMultiplexer>(
             ConnectionMultiplexer.Connect("localhost:6379"));
 

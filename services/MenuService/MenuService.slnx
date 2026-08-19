@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Menu.API/Menu.API.csproj" />
+  <Project Path="Menu.Application/Menu.Application.csproj" />
+  <Project Path="Menu.Domain/Menu.Domain.csproj" />
+  <Project Path="Menu.Infrastructure/Menu.Infrastructure.csproj" />
+  <Project Path="Menu.Tests/Menu.Tests.csproj" />
+</Solution>

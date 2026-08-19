@@ -1,15 +1,15 @@
 ﻿using Asp.Versioning;
+using Azure.Identity;
+using BookingSystem.API.DependencyInjection;
 using BookingSystem.API.Middlewares;
 using BookingSystem.Application.DependencyInjection;
 using BookingSystem.Application.Features.Services.Command.CreateService;
 using BookingSystem.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using Serilog.Events;
 using System.Reflection;
-using System.Text;
 
 
 Log.Logger = new LoggerConfiguration()
@@ -23,6 +23,13 @@ Log.Logger = new LoggerConfiguration()
 
 
 var builder = WebApplication.CreateBuilder(args);
+if(builder.Environment.IsProduction())
+{
+    var keyVaultUrl = new Uri("https://bookingsystem-keyvault.vault.azure.net/");
+    builder.Configuration.AddAzureKeyVault(
+        keyVaultUrl,
+        new DefaultAzureCredential());
+}
 
 //Serilog configuration
 builder.Host.UseSerilog();
@@ -102,35 +109,8 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// JWT settings from configuration
-var jwtSection = builder.Configuration.GetSection("Jwt");
-var issuer = jwtSection["Issuer"];
-var audience = jwtSection["Audience"];
-var secret = jwtSection["Secret"];
-
-// Register Authentication / Authorization
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.RequireHttpsMetadata = true;
-    options.SaveToken = true;
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = !string.IsNullOrEmpty(issuer),
-        ValidIssuer = issuer,
-        ValidateAudience = !string.IsNullOrEmpty(audience),
-        ValidAudience = audience,
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret ?? string.Empty)),
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
-    };
-});
-builder.Services.AddAuthorization();
+// Register Authentication / Authorization (JWT Bearer, RS256 — see DependencyInjection/DependencyInjection.cs)
+builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 

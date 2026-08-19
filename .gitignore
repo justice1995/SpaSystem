@@ -10,3 +10,6 @@ obj/
 **/Properties/PublishProfiles/
 *.pubxml
 *.publishsettings
+.claude/
+*.dbmdl
+*.jfm

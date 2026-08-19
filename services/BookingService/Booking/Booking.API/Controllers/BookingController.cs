@@ -1,11 +1,13 @@
 ﻿using BookingSystem.Application.Features.Bookings.AddBookingItem;
 using BookingSystem.Application.Features.Bookings.CreateBooking;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingSystem.API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class BookingController : ControllerBase

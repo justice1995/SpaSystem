@@ -13,13 +13,12 @@ namespace Auth.Application.Features.Auths.Login
     {
         private readonly IUserRepository _userRepository;
         private readonly IJwtService _jwtService;
-        private readonly IRefreshTokenStore _refreshTokenStore;
+        //private readonly IRefreshTokenStore _refreshTokenStore;
         private readonly IPasswordHasher _passwordHasher;
-        public LoginCommandHandler(IUserRepository userRepository, IJwtService jwtService, IRefreshTokenStore refreshTokenStore, IPasswordHasher passwordHasher)
+        public LoginCommandHandler(IUserRepository userRepository, IJwtService jwtService, IPasswordHasher passwordHasher)
         {
             _userRepository = userRepository;
             _jwtService = jwtService;
-            _refreshTokenStore = refreshTokenStore;
             _passwordHasher = passwordHasher;
         }
         public async Task<Result<LoginResponseDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -33,13 +32,15 @@ namespace Auth.Application.Features.Auths.Login
             {
                 return Result<LoginResponseDto>.Failure(new Error(ErrorType.BadRequest, "Invalid email or password"));
             }
-            var accessToken = _jwtService.GenerateAccessToken(user);
+            var accessToken = string.Equals(request.Service, "BookingApi", StringComparison.OrdinalIgnoreCase)
+                ? _jwtService.GenerateAccessTokenRS256(user, request.Service)
+                : _jwtService.GenerateAccessToken(user, request.Service);
             var refreshToken = Guid.NewGuid().ToString();
 
-            await _refreshTokenStore.SaveAsync(
-            user.Id,
-            refreshToken,
-            TimeSpan.FromDays(7));
+            //await _refreshTokenStore.SaveAsync(
+            //user.Id,
+            //refreshToken,
+            //TimeSpan.FromDays(7));
             return Result<LoginResponseDto>.Success(new LoginResponseDto(accessToken, refreshToken));
         }
     }
