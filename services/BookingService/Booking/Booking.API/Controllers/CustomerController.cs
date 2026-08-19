@@ -5,6 +5,7 @@ using BookingSystem.Application.Features.Customers.Command.UpdateCustomer;
 using BookingSystem.Application.Features.Customers.Queries.GetAllCustomers;
 using BookingSystem.Application.Features.Customers.Queries.GetById;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -16,6 +17,7 @@ namespace BookingSystem.API.Controllers
     [ApiVersion("1.0")]
     [Route("api/v{version:apiVersion}/customer")]
     [ApiController]
+    //[Authorize]
     public class CustomerController : ControllerBase
     {
         private readonly IMediator _mediator;

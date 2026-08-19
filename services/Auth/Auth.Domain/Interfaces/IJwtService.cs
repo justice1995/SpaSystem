@@ -9,6 +9,8 @@ namespace Auth.Domain.Interfaces
 {
     public interface IJwtService
     {
-        string GenerateAccessToken(User user);
+        string GenerateAccessToken(User user, string service);
+
+        string GenerateAccessTokenRS256(User user, string service);
     }
 }

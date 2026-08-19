@@ -4,13 +4,13 @@ using Auth.Infrastructure;
 using Azure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
-if (builder.Environment.IsProduction())
-{
-    var keyVaultUrl = new Uri("https://bookingsystem-keyvault.vault.azure.net/");
-    builder.Configuration.AddAzureKeyVault(
-        keyVaultUrl,
-        new DefaultAzureCredential());
-}
+//if (builder.Environment.IsProduction())
+//{
+//    var keyVaultUrl = new Uri("https://bookingsystem-keyvault.vault.azure.net/");
+//    builder.Configuration.AddAzureKeyVault(
+//        keyVaultUrl,
+//        new DefaultAzureCredential());
+//}
     
 // Add services to the container.
 

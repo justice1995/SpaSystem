@@ -32,7 +32,9 @@ namespace Auth.Application.Features.Auths.Login
             {
                 return Result<LoginResponseDto>.Failure(new Error(ErrorType.BadRequest, "Invalid email or password"));
             }
-            var accessToken = _jwtService.GenerateAccessToken(user);
+            var accessToken = string.Equals(request.Service, "BookingApi", StringComparison.OrdinalIgnoreCase)
+                ? _jwtService.GenerateAccessTokenRS256(user, request.Service)
+                : _jwtService.GenerateAccessToken(user, request.Service);
             var refreshToken = Guid.NewGuid().ToString();
 
             //await _refreshTokenStore.SaveAsync(

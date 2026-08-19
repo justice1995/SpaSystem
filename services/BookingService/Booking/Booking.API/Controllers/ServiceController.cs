@@ -62,7 +62,7 @@ namespace BookingSystem.API.Controllers
         public async Task<IActionResult> GetServiceById(Guid id)
         {
             var result = await _mediator.Send(new GetByIdQuery { Id = id });
-            return result.ToActionResult(); ;
+            return result.ToActionResult();
         }
 
         [HttpGet]
